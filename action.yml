@@ -1,59 +1,27 @@
 name: 'Code Coverage Reporter'
-description: 'Parse coverage reports and post a summary comment on PRs with pass/fail threshold checks'
+description: 'Post code coverage summaries as sticky PR comments'
 author: 'ollieb89'
-
 branding:
-  icon: 'shield'
-  color: 'green'
-
+  icon: 'check-circle'
+  color: 'purple'
 inputs:
   token:
     description: 'GitHub token'
+    required: true
+  coverage-summary-path:
+    description: 'Path to coverage-summary.json'
     required: false
-    default: ${{ github.token }}
-  coverage-file:
-    description: 'Path to coverage file (lcov.info, coverage-summary.json, clover.xml)'
-    required: false
-    default: 'coverage/lcov.info'
-  coverage-format:
-    description: 'Format: lcov, json-summary, clover, auto'
-    required: false
-    default: 'auto'
-  threshold-lines:
-    description: 'Minimum line coverage % (0 to disable)'
+    default: 'coverage/coverage-summary.json'
+  threshold:
+    description: 'Minimum coverage % before warning'
     required: false
     default: '80'
-  threshold-functions:
-    description: 'Minimum function coverage % (0 to disable)'
-    required: false
-    default: '80'
-  threshold-branches:
-    description: 'Minimum branch coverage % (0 to disable)'
-    required: false
-    default: '0'
-  fail-below-threshold:
-    description: 'Fail workflow if below threshold'
-    required: false
-    default: 'true'
-  post-comment:
-    description: 'Post PR comment with coverage summary'
-    required: false
-    default: 'true'
-  comment-title:
-    description: 'Title for the PR comment'
-    required: false
-    default: '📊 Code Coverage Report'
-
+  pr-number:
+    description: 'PR number to comment on'
+    required: true
 outputs:
-  lines-pct:
-    description: 'Line coverage percentage'
-  functions-pct:
-    description: 'Function coverage percentage'
-  branches-pct:
-    description: 'Branch coverage percentage'
-  passed:
-    description: 'Whether all thresholds passed (true/false)'
-
+  status:
+    description: 'ok or warning'
 runs:
   using: 'node20'
   main: 'dist/index.js'

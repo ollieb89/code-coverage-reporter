@@ -1,71 +1,51 @@
-# 📊 Code Coverage Reporter
+# code-coverage-reporter
 
-> Parse coverage reports and post beautiful PR summary comments with pass/fail threshold checks.
+> Post code coverage summaries as sticky PR comments.
 
 [![CI](https://github.com/ollieb89/code-coverage-reporter/actions/workflows/ci.yml/badge.svg)](https://github.com/ollieb89/code-coverage-reporter/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Features
+## What it does
 
-- 📊 Parses **lcov**, **JSON summary**, and **Clover XML** coverage formats
-- 💬 Posts a PR comment with coverage table (deduped — updates not spams)
-- 🚦 Configurable pass/fail thresholds per metric
-- 🟢🟡🟠🔴 Visual badge indicators
-- 📋 GitHub Actions summary
-- ⚡ Zero runtime deps (ncc bundled)
+Parses a Jest/istanbul `coverage-summary.json`, renders a markdown coverage table, and upserts a sticky comment on your PR. Warns when any metric falls below your threshold.
 
 ## Usage
 
 ```yaml
-name: Test & Coverage
-
+name: Coverage Report
 on: [pull_request]
 
 jobs:
-  test:
+  coverage:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm test -- --coverage   # or jest, pytest-cov, etc.
-      - uses: ollieb89/code-coverage-reporter@v1
+      - run: npm ci && npm test -- --coverage
+      - uses: ollieb89/code-coverage-reporter@v1.0.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          coverage-file: coverage/lcov.info
-          threshold-lines: 80
-          threshold-functions: 80
+          pr-number: ${{ github.event.pull_request.number }}
+          threshold: 80
 ```
 
 ## Inputs
 
-| Input | Description | Default |
-|-------|-------------|---------|
-| `token` | GitHub token | `${{ github.token }}` |
-| `coverage-file` | Path to coverage file | `coverage/lcov.info` |
-| `coverage-format` | `lcov`, `json-summary`, `clover`, `auto` | `auto` |
-| `threshold-lines` | Min line coverage % | `80` |
-| `threshold-functions` | Min function coverage % | `80` |
-| `threshold-branches` | Min branch coverage % | `0` |
-| `fail-below-threshold` | Fail workflow if below threshold | `true` |
-| `post-comment` | Post PR comment | `true` |
-| `comment-title` | PR comment title | `📊 Code Coverage Report` |
+| Input | Required | Default | Description |
+|-------|----------|---------|-------------|
+| `token` | ✅ | — | GitHub token |
+| `pr-number` | ✅ | — | PR number to comment on |
+| `coverage-summary-path` | ❌ | `coverage/coverage-summary.json` | Path to summary file |
+| `threshold` | ❌ | `80` | Minimum % before warning |
 
 ## Outputs
 
 | Output | Description |
 |--------|-------------|
-| `lines-pct` | Line coverage % |
-| `functions-pct` | Function coverage % |
-| `branches-pct` | Branch coverage % |
-| `passed` | `true` if all thresholds passed |
+| `status` | `ok` or `warning` |
 
-## Supported Formats
+## Keywords
 
-| Format | File | Tool |
-|--------|------|------|
-| `lcov` | `lcov.info` | Jest, nyc, lcov |
-| `json-summary` | `coverage-summary.json` | Jest (`--coverageReporters=json-summary`) |
-| `clover` | `clover.xml` | PHPUnit, Clover |
+github-actions, code-coverage, testing, istanbul, jest, pr-comments, github, developer-tools
 
 ## License
 
-MIT © [ollieb89](https://github.com/ollieb89)
+MIT © 2026 ollieb89
